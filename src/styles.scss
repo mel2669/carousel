@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+
+// ─── Brand Design Tokens ────────────────────────────────────────────────────
+:root {
+  --primary:        #006d75;
+  --secondary:      #00417d;
+  --secondary-dark: #002c57;
+  --white:          #ffffff;
+  --black:          #000000;
+  --black-60:       #666666;
+  --steel:          #e0e3e7;
+  --light-gray:     #f0f0f0;
+}
+
+// ─── Angular Material M3 Theme ───────────────────────────────────────────────
+// mat.$cyan-palette is the closest built-in palette to the brand teal (#006d75)
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary:   mat.$cyan-palette,
+      tertiary:  mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// ─── Global Resets ───────────────────────────────────────────────────────────
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  background-color: var(--light-gray);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,806 @@
+// ─── Breakpoints ─────────────────────────────────────────────────────────────
+// 1920px  $bp-xl  — ultra-wide: max-width container
+// 1440px  $bp-lg  — standard desktop (reference design)
+//  960px  $bp-md  — tablet: hide utility nav, stack content section
+//  600px  $bp-sm  — mobile: single nav bar, stacked hero
+//  375px  $bp-xs  — phone: taller nav, shorter image, vertical card
+
+$bp-xl: 1920px;
+$bp-lg: 1440px;
+$bp-md: 960px;
+$bp-sm: 600px;
+$bp-xs: 375px;
+
+// ─── Page Shell ──────────────────────────────────────────────────────────────
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--light-gray);
+  max-width: $bp-xl;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.flex-spacer { flex: 1 0 0; }
+
+// ─── Utility Nav ─────────────────────────────────────────────────────────────
+.utility-nav {
+  background-color: var(--secondary-dark) !important;
+  color: var(--white);
+  height: 54px;
+  padding: 0 40px;
+  gap: 16px;
+  flex-shrink: 0;
+
+  @media (max-width: #{$bp-md - 1px}) { display: none !important; }
+
+  .utility-link {
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover { text-decoration: underline; }
+  }
+
+  .utility-icons {
+    display: flex;
+    align-items: center;
+    button { color: var(--white); }
+  }
+
+  .utility-search {
+    width: 220px;
+    ::ng-deep {
+      .mat-mdc-text-field-wrapper { background-color: var(--white); border-radius: 4px; }
+      .mat-mdc-form-field-subscript-wrapper { display: none; }
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing { border-color: var(--black-60) !important; }
+      .mat-mdc-form-field-icon-prefix { color: var(--black-60); }
+      input { font-size: 14px; }
+    }
+  }
+
+  .utility-divider {
+    height: 32px;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    margin: 0 4px;
+  }
+
+  .utility-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .user-details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 12px;
+      .user-name, .user-desc { font-weight: 400; line-height: 16px; }
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// ─── Primary Nav ─────────────────────────────────────────────────────────────
+.primary-nav {
+  background-color: var(--secondary) !important;
+  color: var(--white);
+  height: 72px;
+  padding: 0 40px;
+  flex-shrink: 0;
+
+  @media (max-width: #{$bp-md - 1px}) { padding: 0 20px; }
+  @media (max-width: #{$bp-xs})       { padding: 0 12px; }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+
+    .brand-logo { height: 28px; width: auto; }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 19px;
+      @media (max-width: #{$bp-sm - 1px}) { display: none; }
+    }
+  }
+
+  &__items {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+
+    @media (max-width: #{$bp-sm - 1px}) { display: none; }
+
+    .nav-item {
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 400;
+      border-radius: 0;
+      height: 100%;
+      padding: 0 16px;
+      letter-spacing: 0;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-bottom: 3px solid var(--white);
+      }
+
+      @media (max-width: #{$bp-md - 1px}) { padding: 0 10px; font-size: 13px; }
+    }
+  }
+}
+
+// Mobile icon strip — only visible ≤600px
+.mobile-icons {
+  display: none;
+  align-items: center;
+
+  @media (max-width: #{$bp-sm - 1px}) {
+    display: flex;
+    button { color: var(--white); }
+  }
+}
+
+// Hamburger — only visible ≤600px
+.hamburger-btn {
+  display: none;
+  color: var(--white);
+  @media (max-width: #{$bp-sm - 1px}) { display: flex; }
+}
+
+// Mobile slide-down menu
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background-color: var(--secondary);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+
+  @media (max-width: #{$bp-sm - 1px}) { display: flex; }
+
+  &--open { max-height: 400px; }
+
+  &__item {
+    color: var(--white);
+    font-size: 14px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+// ─── Breadcrumb Bar ──────────────────────────────────────────────────────────
+.breadcrumb-bar {
+  background-color: var(--steel);
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  height: 42px;
+  flex-shrink: 0;
+
+  @media (max-width: #{$bp-sm - 1px}) { display: none; }
+  @media (max-width: #{$bp-md - 1px}) { padding: 0 20px; }
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+
+  &__link {
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+    line-height: 19px;
+    &:hover { text-decoration: underline; }
+  }
+
+  &__sep { margin: 0 4px; color: var(--black); }
+
+  &__current { font-weight: 400; color: var(--black); line-height: 19px; }
+}
+
+.context-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+
+  &__label { color: var(--black); white-space: nowrap; }
+
+  &__select {
+    font-size: 14px;
+    color: var(--primary);
+    min-width: 200px;
+
+    ::ng-deep {
+      .mat-mdc-select-trigger { color: var(--primary); }
+      .mat-mdc-select-arrow    { color: var(--primary); }
+      .mdc-line-ripple { display: none; }
+      .mat-mdc-form-field-infix { padding: 0; }
+    }
+  }
+}
+
+// ─── Hero Carousel ───────────────────────────────────────────────────────────
+.hero {
+  position: relative;
+  flex-shrink: 0;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+
+  // Carousel typography tokens (Option A)
+  // Baseline (≥1441px). Set for legibility in the left overlay column.
+  --carousel-heading-size: 40px;
+  --carousel-heading-lh: 1.1;
+  --carousel-heading-weight: 500;
+  --carousel-heading-letter-spacing: 0;
+
+  --carousel-body-size: 16px;
+  --carousel-body-lh: 1.5;
+  --carousel-body-weight: 400;
+  --carousel-body-letter-spacing: 0;
+  --carousel-body-lines: 6;
+
+  // 1920px and down
+  @media (max-width: $bp-xl) {
+    --carousel-heading-size: 44px;
+    --carousel-heading-lh: 1.08;
+    --carousel-body-size: 18px;
+    --carousel-body-lh: 1.55;
+    --carousel-body-lines: 6;
+  }
+
+  // 1440px and down
+  @media (max-width: $bp-lg) {
+    --carousel-heading-size: 40px;
+    --carousel-heading-lh: 1.1;
+    --carousel-body-size: 16px;
+    --carousel-body-lh: 1.5;
+    --carousel-body-lines: 6;
+  }
+
+  // 960px and down
+  @media (max-width: $bp-md) {
+    --carousel-heading-size: 32px;
+    --carousel-heading-lh: 1.12;
+    --carousel-body-size: 15px;
+    --carousel-body-lh: 1.5;
+    --carousel-body-lines: 6;
+  }
+
+  // 600px and down
+  @media (max-width: $bp-sm) {
+    --carousel-heading-size: 22px;
+    --carousel-heading-lh: 1.23;
+    --carousel-heading-weight: 500;
+
+    --carousel-body-size: 14px;
+    --carousel-body-lh: 1.36;
+    --carousel-body-letter-spacing: 0;
+    --carousel-body-lines: 5;
+  }
+
+  // 375px and down
+  @media (max-width: $bp-xs) {
+    --carousel-heading-size: 20px;
+    --carousel-heading-lh: 1.25;
+    --carousel-body-size: 13px;
+    --carousel-body-lh: 1.38;
+    --carousel-body-lines: 6;
+  }
+
+  // Desktop/tablet: fixed height, side-by-side (start at 601px to avoid overlap at 600px)
+  @media (min-width: #{$bp-sm + 1px}) {
+    height: 480px;
+    overflow: hidden;
+  }
+
+  // 960px breakpoint: shorter hero
+  @media (min-width: #{$bp-sm + 1px}) and (max-width: $bp-md) {
+    height: 320px;
+  }
+
+  // 1440px breakpoint: keep design height at 480px
+  @media (min-width: $bp-lg) and (max-width: #{$bp-xl - 1px}) {
+    height: 480px;
+  }
+
+  // 1920px: taller hero carousel
+  @media (min-width: $bp-xl) {
+    height: 640px;
+  }
+
+  // Mobile: flexible height, stacked
+  @media (max-width: $bp-sm) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+}
+
+// Image panel
+.hero__image-panel {
+  @media (min-width: #{$bp-sm + 1px}) {
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (max-width: $bp-sm) {
+    position: relative;
+    height: 300px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  @media (max-width: #{$bp-xs}) {
+    height: 200px; // 375px Figma spec
+  }
+}
+
+.hero__image-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+// Floating chevrons — mobile only
+.hero__float-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--secondary) !important;
+  color: var(--white) !important;
+  z-index: 2;
+
+  @media (min-width: #{$bp-sm + 1px}) { display: none !important; }
+
+  &--left  { left: 8px; }
+  &--right { right: 8px; }
+}
+
+// Content panel
+.hero__content-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+
+  @media (min-width: #{$bp-sm + 1px}) {
+    // Desktop/tablet: absolute overlay, left half
+    background-color: rgba(0, 44, 87, 0.9);
+    position: absolute;
+    inset: 0;
+    width: 50%;
+    padding: 40px;
+    justify-content: center;
+
+    @media (max-width: #{$bp-md - 1px}) { width: 55%; }
+  }
+
+  @media (max-width: $bp-sm) {
+    // Mobile (≤599px): solid colour, fixed 301px height, CTA pinned to bottom
+    background-color: #002c57;
+    position: relative;
+    width: 100%;
+    height: 301px;
+    padding: 20px;
+    gap: 20px;
+    padding-bottom: 74px; // reserve space for pinned CTA
+    overflow: hidden; // never scroll; truncate text instead
+    justify-content: flex-start; // prevent vertical centering at exactly 600px
+
+    // 375px: panel must be taller to hold more body text
+    @media (max-width: #{$bp-xs}) {
+      height: auto;
+      min-height: 301px;
+      padding: 16px;
+      gap: 16px;
+      padding-bottom: 74px;
+    }
+  }
+}
+
+// Blur the image behind the overlay (desktop/tablet only).
+// Fade the blur from 20px (left) to 0px (right) using a mask gradient.
+@media (min-width: #{$bp-sm + 1px}) {
+  .hero__content-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    // Fade out the blur towards the right edge of the overlay.
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  .hero__content-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+  justify-content: center;
+  min-height: 0; // allow children to shrink/clamp inside fixed-height panel
+
+  @media (max-width: $bp-sm) {
+    flex: unset;
+    gap: 16px;
+    justify-content: flex-start;
+    min-height: 0;
+  }
+}
+
+.hero__title {
+  color: var(--white);
+  font-size: var(--carousel-heading-size);
+  font-weight: var(--carousel-heading-weight);
+  line-height: var(--carousel-heading-lh);
+  letter-spacing: var(--carousel-heading-letter-spacing);
+  margin: 0;
+}
+
+.hero__body {
+  color: var(--white);
+  font-size: var(--carousel-body-size);
+  font-weight: var(--carousel-body-weight);
+  line-height: var(--carousel-body-lh);
+  letter-spacing: var(--carousel-body-letter-spacing);
+  margin: 0;
+  min-height: 0;
+
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: var(--carousel-body-lines);
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+
+  @media (max-width: $bp-sm) {
+    // Values come from .hero tokens; keep this block for layout-only mobile rules if needed.
+  }
+}
+
+// Desktop footer row (CTA + pagination)
+.hero__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  flex-shrink: 0;
+
+  @media (max-width: $bp-sm) { display: none; }
+}
+
+.hero__type-controls {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  color: var(--white) !important;
+  height: 38px;
+  line-height: 22px;
+  border-radius: 4px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.hero__type-controls--mobile {
+  display: none;
+  @media (max-width: $bp-sm) {
+    display: inline-flex;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    height: 38px;
+    padding: 0 12px;
+  }
+}
+
+// Carousel CTA (matches Figma node 6:672)
+// Use MDC CSS variables to override mat-flat-button (`mat-mdc-unelevated-button`) internals reliably.
+.hero__cta {
+  --mdc-filled-button-container-color: #ffffff;
+  --mdc-filled-button-label-text-color: #003d79;
+  --mdc-filled-button-container-shape: 4px;
+
+  background-color: #ffffff !important;
+  color: #003d79 !important;
+  box-shadow: none !important;
+
+  font-family: 'Chivo', 'Roboto', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0 !important;
+
+  height: 38px;
+  line-height: 22px !important;
+  padding: 0 16px;
+  min-width: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  // Ensure the internal label inherits the intended color.
+  .mdc-button__label {
+    color: #003d79 !important;
+  }
+}
+
+// Be explicit about the Angular Material class for mat-flat-button
+.hero__cta.mat-mdc-unelevated-button {
+  --mat-filled-button-state-layer-color: transparent;
+  --mat-filled-button-ripple-color: transparent;
+  box-shadow: none !important;
+}
+
+// Mobile full-width CTA
+.hero__cta-mobile {
+  display: none;
+
+  @media (max-width: $bp-sm) {
+    display: inline-flex;
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    --mdc-filled-button-container-color: #ffffff;
+    --mdc-filled-button-label-text-color: #003d79;
+    --mdc-filled-button-container-shape: 4px;
+
+    background-color: #ffffff !important;
+    color: #003d79 !important;
+    box-shadow: none !important;
+
+    font-family: 'Chivo', 'Roboto', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0 !important;
+
+    height: 38px;
+    line-height: 22px !important;
+    padding: 0 16px;
+    min-width: 0;
+
+    align-items: center;
+    justify-content: center;
+
+    .mdc-button__label {
+      color: #003d79 !important;
+    }
+
+    @media (max-width: $bp-xs) {
+      bottom: 20px;
+    }
+  }
+}
+
+// Pagination
+.hero__pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &--desktop {
+    margin-left: auto;
+    @media (max-width: $bp-sm) { display: none; }
+  }
+
+  &--mobile {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    height: 38px; // lock row height so controls never "jump" between slides
+    min-height: 38px;
+
+    @media (max-width: $bp-sm) { display: flex; }
+  }
+
+  .pagination__arrow {
+    color: var(--white);
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    box-sizing: border-box;
+
+    mat-icon {
+      display: block;
+      line-height: 1;
+    }
+  }
+  .pagination__arrow--mobile {
+    opacity: 0.5;
+  }
+
+  .pagination__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+    box-sizing: border-box;
+
+    &--active { background-color: var(--white); }
+    &:hover   { background-color: rgba(255, 255, 255, 0.6); }
+  }
+
+  // Keep dot dimensions consistent across breakpoints (mobile included)
+}
+
+// ─── Content Section ─────────────────────────────────────────────────────────
+.content-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 40px 40px 60px;
+  flex: 1;
+
+  @media (max-width: #{$bp-md - 1px}) {
+    flex-direction: column;
+    padding: 24px 20px 40px;
+    gap: 24px;
+  }
+}
+
+.tagline {
+  flex: 1;
+
+  @media (min-width: $bp-md) { max-width: 55%; }
+
+  &__heading {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--black);
+    margin: 0 0 16px;
+  }
+
+  &__body {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 21px;
+    color: var(--black);
+    margin: 0;
+  }
+}
+
+.calendar-card {
+  border-radius: 4px !important;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.15) !important;
+
+  @media (min-width: $bp-md)         { width: 502px; flex-shrink: 0; }
+  @media (max-width: #{$bp-md - 1px}) { width: 100%; }
+
+  &__inner {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+
+    // 375px: stack vertically with image centred
+    @media (max-width: #{$bp-xs}) {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  &__image {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+
+    @media (max-width: #{$bp-xs}) { width: 100%; }
+  }
+
+  &__title {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 27px;
+    color: var(--black);
+    margin: 0;
+  }
+
+  &__desc {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19px;
+    color: var(--black);
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__btn {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 22px;
+    padding: 8px 16px;
+    height: auto;
+    mat-icon { font-size: 16px; vertical-align: middle; }
+  }
+}
+
+// ─── Footer ──────────────────────────────────────────────────────────────────
+.page-footer {
+  background-color: var(--white);
+  text-align: center;
+  padding: 16px 40px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--black);
+  line-height: 19px;
+
+  @media (max-width: #{$bp-sm - 1px}) { padding: 16px 20px; font-size: 13px; }
+
+  &__links {
+    margin: 0 0 12px;
+    a {
+      color: var(--primary);
+      text-decoration: underline;
+      &:hover { text-decoration: none; }
+    }
+  }
+
+  &__version { margin: 0; }
+}

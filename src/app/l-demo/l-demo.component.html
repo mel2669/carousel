@@ -1,0 +1,264 @@
+<div class="page-wrapper">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       UTILITY NAV — hidden below 960px
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <mat-toolbar class="utility-nav" role="banner">
+    <span class="utility-link">Visit AAMC.org</span>
+
+    <div class="utility-icons">
+      <button mat-icon-button matTooltip="Notifications" aria-label="Notifications">
+        <mat-icon>notifications</mat-icon>
+      </button>
+      <button mat-icon-button matTooltip="Messages" aria-label="Messages">
+        <mat-icon>email</mat-icon>
+      </button>
+      <button mat-icon-button matTooltip="Help" aria-label="Help">
+        <mat-icon>help</mat-icon>
+      </button>
+    </div>
+
+    <mat-form-field appearance="outline" class="utility-search" subscriptSizing="dynamic">
+      <mat-label>Search Application</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput type="search" aria-label="Search Application" />
+    </mat-form-field>
+
+    <mat-divider class="utility-divider" [vertical]="true"></mat-divider>
+
+    <div class="utility-user">
+      <div class="user-details">
+        <span class="user-name">Nicole Stein</span>
+        <span class="user-desc">Description (Optional)</span>
+      </div>
+      <div class="avatar" aria-hidden="true">NS</div>
+    </div>
+  </mat-toolbar>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PRIMARY NAV
+       Desktop: logo + app name + nav items
+       Mobile (≤600px): logo + icon buttons + hamburger
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <mat-toolbar class="primary-nav" role="navigation" aria-label="Primary navigation">
+    <div class="primary-nav__brand">
+      <img
+        src="https://www.figma.com/api/mcp/asset/041e70a0-c243-488a-a044-594805d4edd3"
+        alt="AAMC Logo"
+        class="brand-logo"
+      />
+      <span class="brand-name">Global Component Library</span>
+    </div>
+
+    <span class="flex-spacer"></span>
+
+    <!-- Desktop nav items — hidden ≤600px -->
+    <nav class="primary-nav__items" aria-label="Main menu">
+      <button *ngFor="let item of navItems" mat-button class="nav-item">
+        {{ item }}
+      </button>
+    </nav>
+
+    <!-- Mobile icon strip — visible ≤600px -->
+    <div class="mobile-icons">
+      <button mat-icon-button aria-label="Search"><mat-icon>search</mat-icon></button>
+      <button mat-icon-button aria-label="Notifications"><mat-icon>notifications</mat-icon></button>
+      <button mat-icon-button aria-label="Download"><mat-icon>download</mat-icon></button>
+      <button mat-icon-button aria-label="Messages"><mat-icon>email</mat-icon></button>
+      <button mat-icon-button aria-label="Help"><mat-icon>help</mat-icon></button>
+    </div>
+
+    <!-- Hamburger — visible ≤600px -->
+    <button
+      mat-icon-button
+      class="hamburger-btn"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Toggle navigation menu"
+    >
+      <mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <!-- Mobile drawer menu -->
+  <nav class="mobile-menu" [class.mobile-menu--open]="mobileMenuOpen" aria-label="Mobile menu">
+    <button
+      *ngFor="let item of navItems"
+      mat-button
+      class="mobile-menu__item"
+      (click)="mobileMenuOpen = false"
+    >
+      {{ item }}
+    </button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       BREADCRUMB + CONTEXT SWITCHER — hidden ≤600px
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <div class="breadcrumb-bar" role="navigation" aria-label="Breadcrumb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ng-container *ngFor="let crumb of breadcrumbs">
+        <a class="breadcrumb__link" href="#">{{ crumb.label }}</a>
+        <span class="breadcrumb__sep" aria-hidden="true">/</span>
+      </ng-container>
+      <span class="breadcrumb__current" aria-current="page">{{ currentPage }}</span>
+    </nav>
+
+    <span class="flex-spacer"></span>
+
+    <div class="context-switcher">
+      <span class="context-switcher__label">Viewing as:</span>
+      <mat-select [(value)]="viewingAs" class="context-switcher__select" aria-label="Viewing as institution">
+        <mat-option *ngFor="let inst of institutions" [value]="inst">{{ inst }}</mat-option>
+      </mat-select>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       HERO CAROUSEL
+       Desktop (>960px):  overlay left 50%, image bleeds right
+       Tablet (960-600px): overlay left 55%
+       Mobile (≤600px):   image panel on top, content stacked below
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="hero" aria-label="Featured content carousel" [ngStyle]="heroCssVars">
+
+    <!-- Image panel -->
+    <div class="hero__image-panel">
+      <div
+        class="hero__image-bg"
+        [style.backgroundImage]="'url(' + activeSlide.imageUrl + ')'"
+        role="img"
+        [attr.aria-label]="activeSlide.title"
+      ></div>
+
+      <!-- Floating chevrons over the image (mobile only) -->
+      <button mat-mini-fab class="hero__float-arrow hero__float-arrow--left"
+        (click)="prevSlide()" aria-label="Previous slide">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button mat-mini-fab class="hero__float-arrow hero__float-arrow--right"
+        (click)="nextSlide()" aria-label="Next slide">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <!-- Content panel -->
+    <div class="hero__content-panel">
+
+      <!-- Pagination dots at top of content — mobile only -->
+      <div class="hero__pagination hero__pagination--mobile">
+        <button mat-icon-button class="pagination__arrow pagination__arrow--mobile" (click)="prevSlide()" aria-label="Previous slide">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <ng-container *ngTemplateOutlet="paginationDots"></ng-container>
+        <button mat-icon-button class="pagination__arrow pagination__arrow--mobile" (click)="nextSlide()" aria-label="Next slide">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <div class="hero__text">
+        <h1 class="hero__title carousel__heading">{{ activeSlideTitle }}</h1>
+        <p class="hero__body carousel__body">{{ activeSlideBody }}</p>
+      </div>
+
+      <!-- Desktop footer: CTA left, prev/dots/next right -->
+      <div class="hero__footer">
+        <button mat-flat-button class="hero__cta" color="primary">
+          {{ activeSlide.ctaLabel }}
+        </button>
+        <button mat-stroked-button class="hero__type-controls" (click)="openTypographyControls()">
+          Type Controls
+        </button>
+        <div class="hero__pagination hero__pagination--desktop">
+          <button mat-icon-button class="pagination__arrow" (click)="prevSlide()" aria-label="Previous slide">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <ng-container *ngTemplateOutlet="paginationDots"></ng-container>
+          <button mat-icon-button class="pagination__arrow" (click)="nextSlide()" aria-label="Next slide">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- CTA pinned to bottom — mobile only -->
+      <button mat-flat-button class="hero__cta-mobile" color="primary">
+        {{ activeSlide.ctaLabel }}
+      </button>
+
+      <button mat-stroked-button class="hero__type-controls hero__type-controls--mobile" (click)="openTypographyControls()">
+        Type Controls
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Shared pagination dots template -->
+  <ng-template #paginationDots>
+    <button
+      *ngFor="let slide of slides; let i = index"
+      class="pagination__dot"
+      [class.pagination__dot--active]="i === currentSlide"
+      (click)="goToSlide(i)"
+      [attr.aria-label]="'Go to slide ' + (i + 1)"
+      [attr.aria-current]="i === currentSlide ? 'true' : null"
+    ></button>
+  </ng-template>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       CONTENT SECTION
+       Desktop:  tagline left, card right (side-by-side)
+       ≤960px:   stacked, card full-width
+       ≤375px:   card inner stacks vertically (image centred on top)
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="content-section" aria-label="Reports information">
+    <div class="tagline">
+      <h2 class="tagline__heading">Tagline space could go here.</h2>
+      <p class="tagline__body">
+        AMCAS Reports Intro, what value they deliver, how they can help with the admissions
+        process: Cupcake ipsum dolor. Sit amet marshmallow topping cheesecake muffin. Halvah
+        croissant candy canes bonbon candy. Apple pie jelly beans topping carrot cake danish
+        tart cake cheesecake. Muffin danish chocolate soufflé pastry icing bonbon oat cake.
+      </p>
+    </div>
+
+    <mat-card class="calendar-card" appearance="outlined">
+      <mat-card-content>
+        <div class="calendar-card__inner">
+          <img
+            src="https://www.figma.com/api/mcp/asset/3c4e214b-8f66-4d36-a38a-b32a03820fa8"
+            alt="Reports Release Calendar illustration"
+            class="calendar-card__image"
+          />
+          <div class="calendar-card__text">
+            <h3 class="calendar-card__title">Reports Release Calendar</h3>
+            <p class="calendar-card__desc">
+              A short blurb about the AMCAS Reports Release Calendar and when it is updated
+              and why to consult it would go here.
+            </p>
+            <div class="calendar-card__actions">
+              <button mat-stroked-button color="primary" class="calendar-card__btn">
+                View Calendar
+                <mat-icon iconPositionEnd>chevron_right</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <footer class="page-footer" role="contentinfo">
+    <p class="page-footer__links">
+      Copyright &copy; AAMC 2026 | 655 K Street, NW, Suite 100, Washington, DC, 20001-2399 |
+      <ng-container *ngFor="let link of footerLinks; let last = last">
+        <a [href]="link.href">{{ link.label }}</a>
+        <span *ngIf="!last" aria-hidden="true"> | </span>
+      </ng-container>
+    </p>
+    <p class="page-footer__version">{{ buildVersion }}</p>
+  </footer>
+
+</div>
