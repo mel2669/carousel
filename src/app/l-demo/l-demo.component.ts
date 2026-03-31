@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,8 +9,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { BreakpointKey, BreakpointMeta, TypographySettings, TypographyControlsDialogComponent } from './typography-controls-dialog.component';
+import { BreakpointKey, BreakpointMeta, TypographySettings } from './typography-controls-dialog.component';
+import { TypographyControlsDrawerComponent } from './typography-controls-drawer.component';
 
 export interface Slide {
   title: string;
@@ -33,13 +33,13 @@ export interface Slide {
     MatCardModule,
     MatDividerModule,
     MatTooltipModule,
-    MatDialogModule,
+    TypographyControlsDrawerComponent,
   ],
   templateUrl: './l-demo.component.html',
   styleUrls: ['./l-demo.component.scss'],
 })
 export class LDemoComponent implements OnInit, OnDestroy {
-  private readonly dialog = inject(MatDialog);
+  drawerOpen = false;
 
   // ─── Primary Nav ──────────────────────────────────────────────────────────
   navItems = ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5', 'Item 6'];
@@ -90,7 +90,7 @@ export class LDemoComponent implements OnInit, OnDestroy {
   currentSlide = 0;
   private autoplayTimer: ReturnType<typeof setInterval> | null = null;
   private hoverPaused = false;
-  private modalPaused = false;
+  private drawerPaused = false;
 
   // Cross-fade image state
   prevImageUrl: string | null = null;
@@ -122,6 +122,10 @@ export class LDemoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.startAutoplay();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('typeControls') === '1' && params.get('preview') !== '1') {
+      this.openTypographyControls();
+    }
   }
 
   ngOnDestroy(): void {
@@ -178,32 +182,99 @@ export class LDemoComponent implements OnInit, OnDestroy {
   }
 
   openTypographyControls(): void {
-    const bp = this.currentBreakpoint;
-    const key = bp.key;
-
-    this.modalPaused = true;
+    this.drawerOpen = true;
+    this.drawerPaused = true;
     this.stopAutoplay();
+  }
 
-    const dialogRef = this.dialog.open(TypographyControlsDialogComponent, {
-      width: '720px',
-      maxWidth: '92vw',
-      data: {
-        breakpoint: bp,
-        settings: this.typographyByBreakpoint[key],
-        extraHeadingLines: this.extraHeadingLinesByBreakpoint[key],
-        extraBodyLines: this.extraBodyLinesByBreakpoint[key],
-      },
-    });
+  closeTypographyControls(): void {
+    this.drawerOpen = false;
+    this.drawerPaused = false;
+    this.startAutoplay();
+  }
 
-    dialogRef.afterClosed().subscribe(result => {
-      this.modalPaused = false;
-      if (!result) return;
-      this.typographyByBreakpoint = { ...this.typographyByBreakpoint, [key]: result.settings };
-      this.extraHeadingLinesByBreakpoint = { ...this.extraHeadingLinesByBreakpoint, [key]: result.extraHeadingLines };
-      this.extraBodyLinesByBreakpoint = { ...this.extraBodyLinesByBreakpoint, [key]: result.extraBodyLines };
-      this.persist();
-      this.startAutoplay();
-    });
+  get drawerMode(): 'side' | 'under-nav' {
+    const key = this.currentBreakpoint.key;
+    return key === 'xs' || key === 'sm' ? 'under-nav' : 'side';
+  }
+
+  onTypographySettingsChange(settings: TypographySettings): void {
+    const key = this.currentBreakpoint.key;
+    this.typographyByBreakpoint = { ...this.typographyByBreakpoint, [key]: settings };
+    this.persist();
+  }
+
+  onExtraHeadingLinesChange(lines: string[]): void {
+    const key = this.currentBreakpoint.key;
+    this.extraHeadingLinesByBreakpoint = { ...this.extraHeadingLinesByBreakpoint, [key]: lines };
+    this.persist();
+  }
+
+  onExtraBodyLinesChange(lines: string[]): void {
+    const key = this.currentBreakpoint.key;
+    this.extraBodyLinesByBreakpoint = { ...this.extraBodyLinesByBreakpoint, [key]: lines };
+    this.persist();
+  }
+
+  resetTypographyToDefaults(): void {
+    const key = this.currentBreakpoint.key;
+    this.typographyByBreakpoint = { ...this.typographyByBreakpoint, [key]: this.defaultTypography[key] };
+    this.extraHeadingLinesByBreakpoint = { ...this.extraHeadingLinesByBreakpoint, [key]: [] };
+    this.extraBodyLinesByBreakpoint = { ...this.extraBodyLinesByBreakpoint, [key]: [] };
+    this.persist();
+  }
+
+  openBreakpointPreview(widthPx: number): void {
+    // Carry over the latest in-memory typography state (even across origins).
+    // For preview popups, we intentionally apply the current breakpoint's state
+    // to all breakpoint keys so the popup always reflects "what you just set".
+    const url = new URL(window.location.href);
+    url.searchParams.delete('typeControls');
+    url.searchParams.set('preview', '1');
+    const key = this.currentBreakpoint.key;
+    const settings = this.typographyByBreakpoint[key];
+    const headingLines = this.extraHeadingLinesByBreakpoint[key];
+    const bodyLines = this.extraBodyLinesByBreakpoint[key];
+
+    const carryTypographyByBreakpoint: Record<BreakpointKey, TypographySettings> = {
+      xl: settings,
+      lg: settings,
+      md: settings,
+      sm: settings,
+      xs: settings,
+    };
+    const carryExtraHeadingLinesByBreakpoint: Record<BreakpointKey, string[]> = {
+      xl: headingLines,
+      lg: headingLines,
+      md: headingLines,
+      sm: headingLines,
+      xs: headingLines,
+    };
+    const carryExtraBodyLinesByBreakpoint: Record<BreakpointKey, string[]> = {
+      xl: bodyLines,
+      lg: bodyLines,
+      md: bodyLines,
+      sm: bodyLines,
+      xs: bodyLines,
+    };
+
+    const carry = {
+      carouselTypographyByBreakpoint: JSON.stringify(carryTypographyByBreakpoint),
+      carouselExtraHeadingLinesByBreakpoint: JSON.stringify(carryExtraHeadingLinesByBreakpoint),
+      carouselExtraBodyLinesByBreakpoint: JSON.stringify(carryExtraBodyLinesByBreakpoint),
+    };
+    // IMPORTANT: do not pre-encode; URLSearchParams will encode once.
+    url.searchParams.set('carryState', JSON.stringify(carry));
+    const h = Math.min(Math.max(window.innerHeight || 900, 700), 1100);
+    const features = `popup=yes,width=${widthPx},height=${h},left=40,top=40`;
+    const w = window.open(url.toString(), '_blank', features);
+    if (w && 'resizeTo' in w) {
+      try {
+        w.resizeTo(widthPx, h);
+      } catch {
+        // ignore
+      }
+    }
   }
 
   private persist(): void {
@@ -314,7 +385,7 @@ export class LDemoComponent implements OnInit, OnDestroy {
   }
 
   private startAutoplay(): void {
-    if (this.hoverPaused || this.modalPaused) return;
+    if (this.hoverPaused || this.drawerPaused) return;
     if (this.autoplayTimer) return;
     this.autoplayTimer = setInterval(() => this.nextSlide(), 6000);
   }

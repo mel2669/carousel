@@ -83,6 +83,21 @@
     </button>
   </mat-toolbar>
 
+  <app-typography-controls-drawer
+    [open]="drawerOpen"
+    [mode]="drawerMode"
+    [breakpoint]="currentBreakpoint"
+    [settings]="typographyByBreakpoint[currentBreakpoint.key]"
+    [extraHeadingLines]="extraHeadingLinesByBreakpoint[currentBreakpoint.key]"
+    [extraBodyLines]="extraBodyLinesByBreakpoint[currentBreakpoint.key]"
+    (close)="closeTypographyControls()"
+    (reset)="resetTypographyToDefaults()"
+    (openPreview)="openBreakpointPreview($event)"
+    (settingsChange)="onTypographySettingsChange($event)"
+    (extraHeadingLinesChange)="onExtraHeadingLinesChange($event)"
+    (extraBodyLinesChange)="onExtraBodyLinesChange($event)"
+  ></app-typography-controls-drawer>
+
   <!-- Mobile drawer menu -->
   <nav class="mobile-menu" [class.mobile-menu--open]="mobileMenuOpen" aria-label="Mobile menu">
     <button
