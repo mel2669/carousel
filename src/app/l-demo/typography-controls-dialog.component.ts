@@ -189,8 +189,16 @@ export class TypographyControlsDialogComponent {
 
   onSave(): void {
     const v = this.form.getRawValue();
+    const normalizeWeight = (w: number) => {
+      const clamped = Math.min(900, Math.max(100, Math.round(w)));
+      return Math.round(clamped / 100) * 100; // Roboto weights are 100-step increments
+    };
     this.dialogRef.close({
-      settings: v,
+      settings: {
+        ...v,
+        headingWeight: normalizeWeight(v.headingWeight),
+        bodyWeight: normalizeWeight(v.bodyWeight),
+      },
       extraHeadingLines: this.extraHeadingLines,
       extraBodyLines: this.extraBodyLines,
     });

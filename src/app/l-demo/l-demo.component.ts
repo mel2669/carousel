@@ -89,6 +89,16 @@ export class LDemoComponent implements OnInit, OnDestroy {
 
   currentSlide = 0;
   private autoplayTimer: ReturnType<typeof setInterval> | null = null;
+  private hoverPaused = false;
+  private modalPaused = false;
+
+  // Cross-fade image state
+  prevImageUrl: string | null = null;
+  prevImageOpacity = 0;
+  private readonly fadeDurationMs = 500;
+  private fadeCleanupTimer: ReturnType<typeof setTimeout> | null = null;
+  heroOverlayAlpha = 0.9;
+  private overlayAlphaTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly breakpointMeta: Record<BreakpointKey, BreakpointMeta> = {
     xl: { key: 'xl', name: 'Extra Large', widthPx: 1920 },
@@ -116,6 +126,14 @@ export class LDemoComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopAutoplay();
+    if (this.fadeCleanupTimer) {
+      clearTimeout(this.fadeCleanupTimer);
+      this.fadeCleanupTimer = null;
+    }
+    if (this.overlayAlphaTimer) {
+      clearTimeout(this.overlayAlphaTimer);
+      this.overlayAlphaTimer = null;
+    }
   }
 
   get activeSlide(): Slide {
@@ -143,6 +161,7 @@ export class LDemoComponent implements OnInit, OnDestroy {
       '--carousel-body-weight': `${t.bodyWeight}`,
       '--carousel-body-letter-spacing': `${t.bodyLetterSpacingPx}px`,
       '--carousel-body-lh': `${t.bodyLineHeight}`,
+      '--hero-overlay-alpha': `${this.heroOverlayAlpha}`,
     };
   }
 
@@ -161,6 +180,10 @@ export class LDemoComponent implements OnInit, OnDestroy {
   openTypographyControls(): void {
     const bp = this.currentBreakpoint;
     const key = bp.key;
+
+    this.modalPaused = true;
+    this.stopAutoplay();
+
     const dialogRef = this.dialog.open(TypographyControlsDialogComponent, {
       width: '720px',
       maxWidth: '92vw',
@@ -173,11 +196,13 @@ export class LDemoComponent implements OnInit, OnDestroy {
     });
 
     dialogRef.afterClosed().subscribe(result => {
+      this.modalPaused = false;
       if (!result) return;
       this.typographyByBreakpoint = { ...this.typographyByBreakpoint, [key]: result.settings };
       this.extraHeadingLinesByBreakpoint = { ...this.extraHeadingLinesByBreakpoint, [key]: result.extraHeadingLines };
       this.extraBodyLinesByBreakpoint = { ...this.extraBodyLinesByBreakpoint, [key]: result.extraBodyLines };
       this.persist();
+      this.startAutoplay();
     });
   }
 
@@ -221,21 +246,76 @@ export class LDemoComponent implements OnInit, OnDestroy {
   }
 
   goToSlide(index: number): void {
-    this.currentSlide = index;
+    this.setSlide(index);
     this.restartAutoplay();
   }
 
   prevSlide(): void {
-    this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
+    this.setSlide((this.currentSlide - 1 + this.slides.length) % this.slides.length);
     this.restartAutoplay();
   }
 
   nextSlide(): void {
-    this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+    this.setSlide((this.currentSlide + 1) % this.slides.length);
     this.restartAutoplay();
   }
 
+  pauseAutoplay(): void {
+    this.hoverPaused = true;
+    this.stopAutoplay();
+  }
+
+  resumeAutoplay(): void {
+    this.hoverPaused = false;
+    this.startAutoplay();
+  }
+
+  private setSlide(index: number): void {
+    if (index === this.currentSlide) return;
+
+    const outgoing = this.slides[this.currentSlide]?.imageUrl;
+
+    // Prevent a flash while the new image paints: temporarily make the overlay fully opaque.
+    this.heroOverlayAlpha = 1;
+    if (this.overlayAlphaTimer) {
+      clearTimeout(this.overlayAlphaTimer);
+      this.overlayAlphaTimer = null;
+    }
+
+    this.currentSlide = index;
+
+    if (!outgoing) return;
+
+    if (this.fadeCleanupTimer) {
+      clearTimeout(this.fadeCleanupTimer);
+      this.fadeCleanupTimer = null;
+    }
+
+    this.prevImageUrl = outgoing;
+    this.prevImageOpacity = 1;
+    // Use a double rAF so the browser paints opacity=1
+    // before transitioning to 0 (otherwise it can look instantaneous).
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.prevImageOpacity = 0;
+      });
+    });
+
+    // Restore the overlay opacity after the fade has started.
+    this.overlayAlphaTimer = setTimeout(() => {
+      this.heroOverlayAlpha = 0.9;
+      this.overlayAlphaTimer = null;
+    }, 120);
+
+    this.fadeCleanupTimer = setTimeout(() => {
+      this.prevImageUrl = null;
+      this.fadeCleanupTimer = null;
+    }, this.fadeDurationMs + 50);
+  }
+
   private startAutoplay(): void {
+    if (this.hoverPaused || this.modalPaused) return;
+    if (this.autoplayTimer) return;
     this.autoplayTimer = setInterval(() => this.nextSlide(), 6000);
   }
 

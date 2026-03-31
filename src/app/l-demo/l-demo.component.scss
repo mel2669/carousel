@@ -120,6 +120,17 @@ $bp-xs: 375px;
       line-height: 19px;
       @media (max-width: #{$bp-sm - 1px}) { display: none; }
     }
+
+    .type-controls-nav {
+      margin-left: 4px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border-color: rgba(255, 255, 255, 0.6) !important;
+      color: var(--white) !important;
+      white-space: nowrap;
+      line-height: 22px;
+    }
   }
 
   &__items {
@@ -249,6 +260,7 @@ $bp-xs: 375px;
   position: relative;
   flex-shrink: 0;
   font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  font-synthesis: none;
 
   // Carousel typography tokens (Option A)
   // Baseline (≥1441px). Set for legibility in the left overlay column.
@@ -364,6 +376,16 @@ $bp-xs: 375px;
   inset: 0;
   background-size: cover;
   background-position: center;
+  will-change: opacity;
+}
+
+.hero__image-bg--current {
+  z-index: 0;
+}
+
+.hero__image-bg--prev {
+  z-index: 1;
+  transition: opacity 500ms ease;
 }
 
 // Floating chevrons — mobile only
@@ -391,7 +413,7 @@ $bp-xs: 375px;
 
   @media (min-width: #{$bp-sm + 1px}) {
     // Desktop/tablet: absolute overlay, left half
-    background-color: rgba(0, 44, 87, 0.9);
+    background-color: rgba(0, 44, 87, var(--hero-overlay-alpha, 0.9));
     position: absolute;
     inset: 0;
     width: 50%;
@@ -466,6 +488,7 @@ $bp-xs: 375px;
 
 .hero__title {
   color: var(--white);
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
   font-size: var(--carousel-heading-size);
   font-weight: var(--carousel-heading-weight);
   line-height: var(--carousel-heading-lh);
@@ -502,28 +525,6 @@ $bp-xs: 375px;
   flex-shrink: 0;
 
   @media (max-width: $bp-sm) { display: none; }
-}
-
-.hero__type-controls {
-  border-color: rgba(255, 255, 255, 0.6) !important;
-  color: var(--white) !important;
-  height: 38px;
-  line-height: 22px;
-  border-radius: 4px;
-  padding: 0 16px;
-  white-space: nowrap;
-}
-
-.hero__type-controls--mobile {
-  display: none;
-  @media (max-width: $bp-sm) {
-    display: inline-flex;
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    height: 38px;
-    padding: 0 12px;
-  }
 }
 
 // Carousel CTA (matches Figma node 6:672)

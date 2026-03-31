@@ -48,6 +48,9 @@
         class="brand-logo"
       />
       <span class="brand-name">Global Component Library</span>
+      <button mat-stroked-button class="type-controls-nav" (click)="openTypographyControls()">
+        Type Controls
+      </button>
     </div>
 
     <span class="flex-spacer"></span>
@@ -120,15 +123,28 @@
        Tablet (960-600px): overlay left 55%
        Mobile (≤600px):   image panel on top, content stacked below
   ════════════════════════════════════════════════════════════════════════════ -->
-  <section class="hero" aria-label="Featured content carousel" [ngStyle]="heroCssVars">
+  <section
+    class="hero"
+    aria-label="Featured content carousel"
+    [ngStyle]="heroCssVars"
+    (mouseenter)="pauseAutoplay()"
+    (mouseleave)="resumeAutoplay()"
+  >
 
     <!-- Image panel -->
     <div class="hero__image-panel">
       <div
-        class="hero__image-bg"
+        class="hero__image-bg hero__image-bg--current"
         [style.backgroundImage]="'url(' + activeSlide.imageUrl + ')'"
         role="img"
         [attr.aria-label]="activeSlide.title"
+      ></div>
+      <div
+        *ngIf="prevImageUrl"
+        class="hero__image-bg hero__image-bg--prev"
+        [style.backgroundImage]="'url(' + prevImageUrl + ')'"
+        [style.opacity]="prevImageOpacity"
+        aria-hidden="true"
       ></div>
 
       <!-- Floating chevrons over the image (mobile only) -->
@@ -166,9 +182,6 @@
         <button mat-flat-button class="hero__cta" color="primary">
           {{ activeSlide.ctaLabel }}
         </button>
-        <button mat-stroked-button class="hero__type-controls" (click)="openTypographyControls()">
-          Type Controls
-        </button>
         <div class="hero__pagination hero__pagination--desktop">
           <button mat-icon-button class="pagination__arrow" (click)="prevSlide()" aria-label="Previous slide">
             <mat-icon>chevron_left</mat-icon>
@@ -183,10 +196,6 @@
       <!-- CTA pinned to bottom — mobile only -->
       <button mat-flat-button class="hero__cta-mobile" color="primary">
         {{ activeSlide.ctaLabel }}
-      </button>
-
-      <button mat-stroked-button class="hero__type-controls hero__type-controls--mobile" (click)="openTypographyControls()">
-        Type Controls
       </button>
 
     </div>
