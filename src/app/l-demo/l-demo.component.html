@@ -1,4 +1,4 @@
-<div class="page-wrapper">
+<div class="page-wrapper" #layoutRoot>
 
   <!-- ═══════════════════════════════════════════════════════════════════════
        UTILITY NAV — hidden below 960px
@@ -88,12 +88,16 @@
     [mode]="drawerMode"
     [breakpoint]="currentBreakpoint"
     [settings]="typographyByBreakpoint[currentBreakpoint.key]"
+    [headingCopy]="activeSlideTitle"
+    [bodyCopy]="activeSlideBody"
     [extraHeadingLines]="extraHeadingLinesByBreakpoint[currentBreakpoint.key]"
     [extraBodyLines]="extraBodyLinesByBreakpoint[currentBreakpoint.key]"
     (close)="closeTypographyControls()"
     (reset)="resetTypographyToDefaults()"
     (openPreview)="openBreakpointPreview($event)"
     (settingsChange)="onTypographySettingsChange($event)"
+    (headingCopyChange)="onHeadingCopyChange($event)"
+    (bodyCopyChange)="onBodyCopyChange($event)"
     (extraHeadingLinesChange)="onExtraHeadingLinesChange($event)"
     (extraBodyLinesChange)="onExtraBodyLinesChange($event)"
   ></app-typography-controls-drawer>
@@ -188,7 +192,10 @@
       </div>
 
       <div class="hero__text">
-        <h1 class="hero__title carousel__heading">{{ activeSlideTitle }}</h1>
+        <h1
+          class="hero__title carousel__heading"
+          [class.carousel__heading--clamped]="typographyByBreakpoint[currentBreakpoint.key].headingLineClamp > 0"
+        >{{ activeSlideTitle }}</h1>
         <p class="hero__body carousel__body">{{ activeSlideBody }}</p>
       </div>
 
@@ -213,6 +220,10 @@
         {{ activeSlide.ctaLabel }}
       </button>
 
+    </div>
+
+    <div class="breakpoint-badge breakpoint-badge--hero" aria-live="polite">
+      {{ currentBreakpoint.key.toUpperCase() }} — {{ currentBreakpoint.name }}
     </div>
   </section>
 
@@ -249,7 +260,7 @@
       <mat-card-content>
         <div class="calendar-card__inner">
           <img
-            src="https://www.figma.com/api/mcp/asset/3c4e214b-8f66-4d36-a38a-b32a03820fa8"
+            src="releasecalendar.jpg"
             alt="Reports Release Calendar illustration"
             class="calendar-card__image"
           />

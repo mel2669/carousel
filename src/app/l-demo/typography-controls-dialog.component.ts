@@ -7,6 +7,12 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
+import {
+  lineHeightInputValidator,
+  lineHeightToInputString,
+  parseLineHeightFromInput,
+} from './typography-line-height-input';
+
 export type BreakpointKey = 'xl' | 'lg' | 'md' | 'sm' | 'xs';
 
 export interface TypographySettings {
@@ -14,10 +20,14 @@ export interface TypographySettings {
   headingWeight: number;
   headingLetterSpacingPx: number;
   headingLineHeight: number; // unitless
+  headingBodyGapPx: number;
+  /** 0 = no line clamp */
+  headingLineClamp: number;
   bodySizePx: number;
   bodyWeight: number;
   bodyLetterSpacingPx: number;
   bodyLineHeight: number; // unitless
+  bodyLineClamp: number;
 }
 
 export interface BreakpointMeta {
@@ -60,19 +70,34 @@ export interface TypographyDialogResult {
         <div class="grid">
           <mat-form-field appearance="outline">
             <mat-label>Font size (px)</mat-label>
-            <input matInput type="number" [formControl]="form.controls.headingSizePx" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.headingSizePx" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Weight</mat-label>
-            <input matInput type="number" [formControl]="form.controls.headingWeight" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.headingWeight" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Letter spacing (px)</mat-label>
-            <input matInput type="number" step="0.01" [formControl]="form.controls.headingLetterSpacingPx" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.headingLetterSpacingPx" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Line height (unitless)</mat-label>
-            <input matInput type="number" step="0.01" [formControl]="form.controls.headingLineHeight" />
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              [formControl]="form.controls.headingLineHeight"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Line clamp (0 = none)</mat-label>
+            <input matInput type="number" step="1" inputmode="numeric" [formControl]="form.controls.headingLineClamp" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Heading/body gap (px)</mat-label>
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.headingBodyGapPx" />
           </mat-form-field>
         </div>
 
@@ -89,19 +114,30 @@ export interface TypographyDialogResult {
         <div class="grid">
           <mat-form-field appearance="outline">
             <mat-label>Font size (px)</mat-label>
-            <input matInput type="number" [formControl]="form.controls.bodySizePx" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.bodySizePx" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Weight</mat-label>
-            <input matInput type="number" [formControl]="form.controls.bodyWeight" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.bodyWeight" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Letter spacing (px)</mat-label>
-            <input matInput type="number" step="0.01" [formControl]="form.controls.bodyLetterSpacingPx" />
+            <input matInput type="number" step="any" inputmode="decimal" [formControl]="form.controls.bodyLetterSpacingPx" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Line height (unitless)</mat-label>
-            <input matInput type="number" step="0.01" [formControl]="form.controls.bodyLineHeight" />
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              [formControl]="form.controls.bodyLineHeight"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Line clamp (lines)</mat-label>
+            <input matInput type="number" step="1" inputmode="numeric" [formControl]="form.controls.bodyLineClamp" />
           </mat-form-field>
         </div>
 
@@ -124,7 +160,8 @@ export interface TypographyDialogResult {
             [style.fontSize.px]="form.value.headingSizePx"
             [style.fontWeight]="form.value.headingWeight"
             [style.letterSpacing.px]="form.value.headingLetterSpacingPx"
-            [style.lineHeight]="form.value.headingLineHeight"
+            [style.lineHeight]="lineHeightPreview('heading')"
+            [ngStyle]="previewHeadingClampStyle"
           >
             Heading preview{{ extraHeadingLines.length ? ' — ' + extraHeadingLines.join(' ') : '' }}
           </div>
@@ -133,7 +170,8 @@ export interface TypographyDialogResult {
             [style.fontSize.px]="form.value.bodySizePx"
             [style.fontWeight]="form.value.bodyWeight"
             [style.letterSpacing.px]="form.value.bodyLetterSpacingPx"
-            [style.lineHeight]="form.value.bodyLineHeight"
+            [style.lineHeight]="lineHeightPreview('body')"
+            [ngStyle]="previewBodyClampStyle"
           >
             Body preview{{ extraBodyLines.length ? ' ' + extraBodyLines.join(' ') : '' }}
           </div>
@@ -154,8 +192,8 @@ export interface TypographyDialogResult {
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .preview { display: flex; flex-direction: column; gap: 12px; }
     .preview__card { border: 1px solid #e0e3e7; border-radius: 8px; padding: 12px; background: #fff; display: grid; gap: 8px; }
-    .preview__heading { color: #002c57; }
-    .preview__body { color: #000; }
+    .preview__heading { color: #002c57; margin: 0; }
+    .preview__body { color: #000; margin: 0; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
   `],
 })
@@ -171,16 +209,50 @@ export class TypographyControlsDialogComponent {
   ) {
     this.extraHeadingLines = [...data.extraHeadingLines];
     this.extraBodyLines = [...data.extraBodyLines];
-    this.form = this.fb.nonNullable.group({
+    this.form = this.fb.group({
       headingSizePx: [data.settings.headingSizePx, [Validators.required, Validators.min(8), Validators.max(120)]],
       headingWeight: [data.settings.headingWeight, [Validators.required, Validators.min(100), Validators.max(900)]],
       headingLetterSpacingPx: [data.settings.headingLetterSpacingPx, [Validators.required, Validators.min(-5), Validators.max(10)]],
-      headingLineHeight: [data.settings.headingLineHeight, [Validators.required, Validators.min(0.8), Validators.max(3)]],
+      headingLineHeight: [lineHeightToInputString(data.settings.headingLineHeight), [lineHeightInputValidator(0.8, 3)]],
+      headingLineClamp: [data.settings.headingLineClamp, [Validators.required, Validators.min(0), Validators.max(50)]],
+      headingBodyGapPx: [data.settings.headingBodyGapPx, [Validators.required, Validators.min(0), Validators.max(120)]],
       bodySizePx: [data.settings.bodySizePx, [Validators.required, Validators.min(8), Validators.max(60)]],
       bodyWeight: [data.settings.bodyWeight, [Validators.required, Validators.min(100), Validators.max(900)]],
       bodyLetterSpacingPx: [data.settings.bodyLetterSpacingPx, [Validators.required, Validators.min(-5), Validators.max(10)]],
-      bodyLineHeight: [data.settings.bodyLineHeight, [Validators.required, Validators.min(0.8), Validators.max(3)]],
+      bodyLineHeight: [lineHeightToInputString(data.settings.bodyLineHeight), [lineHeightInputValidator(0.8, 3)]],
+      bodyLineClamp: [data.settings.bodyLineClamp, [Validators.required, Validators.min(1), Validators.max(50)]],
     });
+  }
+
+  get previewHeadingClampStyle(): Record<string, string> {
+    const n = Number(this.form?.value?.headingLineClamp ?? 0);
+    if (!Number.isFinite(n) || n <= 0) return {};
+    return {
+      overflow: 'hidden',
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: String(n),
+      textOverflow: 'ellipsis',
+    };
+  }
+
+  get previewBodyClampStyle(): Record<string, string> {
+    const n = Number(this.form?.value?.bodyLineClamp ?? 1);
+    if (!Number.isFinite(n) || n <= 0) return {};
+    return {
+      overflow: 'hidden',
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: String(n),
+      textOverflow: 'ellipsis',
+    };
+  }
+
+  lineHeightPreview(which: 'heading' | 'body'): number {
+    const raw = this.form.getRawValue() as Record<string, unknown>;
+    const key = which === 'heading' ? 'headingLineHeight' : 'bodyLineHeight';
+    const fallback = which === 'heading' ? this.data.settings.headingLineHeight : this.data.settings.bodyLineHeight;
+    return parseLineHeightFromInput(raw[key], fallback);
   }
 
   onCancel(): void {
@@ -188,16 +260,30 @@ export class TypographyControlsDialogComponent {
   }
 
   onSave(): void {
-    const v = this.form.getRawValue();
-    const normalizeWeight = (w: number) => {
-      const clamped = Math.min(900, Math.max(100, Math.round(w)));
-      return Math.round(clamped / 100) * 100; // Roboto weights are 100-step increments
+    const v = this.form.getRawValue() as Record<string, unknown>;
+    const clampInt = (raw: unknown, min: number, max: number, fallback: number) => {
+      const n = Math.round(Number(raw));
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    };
+    const clampFontWeight = (w: number, fallback: number) => {
+      const n = Number(w);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(900, Math.max(100, Math.round(n)));
     };
     this.dialogRef.close({
       settings: {
-        ...v,
-        headingWeight: normalizeWeight(v.headingWeight),
-        bodyWeight: normalizeWeight(v.bodyWeight),
+        headingSizePx: Number(v['headingSizePx']),
+        headingWeight: clampFontWeight(Number(v['headingWeight']), 500),
+        headingLetterSpacingPx: Number(v['headingLetterSpacingPx']),
+        headingLineHeight: parseLineHeightFromInput(v['headingLineHeight'], this.data.settings.headingLineHeight),
+        headingBodyGapPx: Number(v['headingBodyGapPx']),
+        headingLineClamp: clampInt(v['headingLineClamp'], 0, 50, this.data.settings.headingLineClamp),
+        bodySizePx: Number(v['bodySizePx']),
+        bodyWeight: clampFontWeight(Number(v['bodyWeight']), 400),
+        bodyLetterSpacingPx: Number(v['bodyLetterSpacingPx']),
+        bodyLineHeight: parseLineHeightFromInput(v['bodyLineHeight'], this.data.settings.bodyLineHeight),
+        bodyLineClamp: clampInt(v['bodyLineClamp'], 1, 50, this.data.settings.bodyLineClamp),
       },
       extraHeadingLines: this.extraHeadingLines,
       extraBodyLines: this.extraBodyLines,
